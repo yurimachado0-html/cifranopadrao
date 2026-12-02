@@ -59,6 +59,26 @@ web=re.sub(r'<div style="margin-top:10px"><label class="f" for="obs">.*?</div>',
 web=web.replace('O Claude monta no padrão (refrão, voltas, avisos) e ajusta para 1 página.','Monta no padrão (refrão, voltas, avisos) e ajusta para 1 página.')
 web=web.replace('<button class="primary" id="bAI">Montar com o Claude</button>','<button class="primary" id="bAI">Montar</button>')
 web=web.replace('Ao colar, o leitor automático monta na hora; “Montar com o Claude” refaz com mais critério.','Ao colar, a cifra é montada na hora.')
+HEAD_WEB="""<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="description" content="Envie o PDF ou DOCX de qualquer cifra e baixe pronta no padrão: 1 página, 2 colunas, refrão em destaque e avisos em vermelho.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cifra no Padrão">
+<meta property="og:url" content="https://cifranopadrao.pages.dev/">
+<meta property="og:title" content="Cifra no Padrão por Yuri Machado">
+<meta property="og:description" content="Envie o PDF ou DOCX de qualquer cifra e baixe pronta no padrão, em 1 página.">
+<meta property="og:image" content="https://cifranopadrao.pages.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cifranopadrao.pages.dev/og.jpg">
+"""
+web=web.replace('<title>',HEAD_WEB+'<title>',1)
+web=web.replace('<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026</div>','<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026<i></i><a href="/termos.html" style="color:inherit">Termos e privacidade</a></div>')
+assert 'termos.html' in web and 'og:image' in web
 import os; os.makedirs('web',exist_ok=True)
 open('web/index.html','w').write(web)
 print('web', len(web)//1024,'KB')
