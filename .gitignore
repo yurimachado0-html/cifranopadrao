@@ -1,0 +1,5 @@
+node_modules/
+src/web/
+src/index.html
+src/local.html
+src/cifra-no-padrao.html

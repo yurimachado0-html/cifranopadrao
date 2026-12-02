@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cifra no Padrão Yuri Machado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*FONTS*/
+:root{--bg:#0c0d0e;--panel:#141618;--panel2:#1a1d20;--line:#262a2e;--line2:#33383d;--tx:#e7e9ea;--mut:#8a9197;--dim:#5b6268;
+  --acc:#A2CA44;--acc2:#7f9f32;--accbg:rgba(162,202,68,.10);--red:#ff3b3b;--ok:#A2CA44;--warn:#d9822b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 'Barlow',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at top,rgba(12,13,14,.55),var(--bg) 70%);pointer-events:none;z-index:0}
+header,main{position:relative;z-index:1}
+header{max-width:1180px;margin:0 auto;padding:18px 12px 14px;display:flex;align-items:flex-start;gap:14px}
+@media(max-width:600px){header h1{font-size:24px}header p{font-size:11.5px}}
+.logo{flex:0 0 42px;width:42px;height:42px;background:var(--acc);display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}
+.logo span{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:#0c0d0e}
+header h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:.95;text-transform:uppercase;letter-spacing:.02em}
+header h1 .yuri{color:var(--red);font-style:italic;font-weight:800}
+header p{margin:5px 0 0;color:var(--mut);font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:0 12px 130px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#previewCard{position:sticky;top:12px;grid-row:1 / span 2;grid-column:2}}
+.card{background:var(--panel);border:1px solid var(--line);padding:0 16px 16px}
+.card h2{margin:0 -16px 14px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:flex-start;align-items:center;gap:8px}
+.card h2::before{content:"//";color:var(--acc)}
+.card h2>span{margin-left:auto}
+label.f{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
+input[type=text],input[type=password],textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line2);border-radius:2px;padding:9px 10px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+textarea{font:12.5px/1.35 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;min-height:260px;resize:vertical;white-space:pre;overflow-x:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);background:transparent;color:var(--tx);border-radius:2px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--mut)}
+button:active{transform:scale(.98)}
+button.primary{background:var(--acc);color:#0c0d0e;border-color:var(--acc);font-weight:800}
+button.primary:hover{background:#b3dc52}
+button.small{padding:4px 9px;font-size:12px}
+.hint{font-size:12px;color:var(--mut);margin-top:8px}
+.items{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.it{border-bottom:1px solid var(--line);padding:9px 4px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;position:relative}
+.it:hover{background:var(--panel2)}
+.it.marker{background:var(--accbg)}
+.it.marker::before{content:"";position:absolute;left:-16px;top:0;bottom:0;width:3px;background:var(--acc)}
+.it .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);width:20px;text-align:center}
+.it .meta{font-size:12px;color:var(--mut);grid-column:2 / span 2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .ctl{display:flex;gap:6px;align-items:center;min-width:0}
+.it select{width:auto;padding:5px 6px;font-size:13px}
+.it input{padding:5px 8px;font-size:13px;min-width:0;font-weight:600;letter-spacing:.03em}
+.cnt{display:flex;align-items:center;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
+.cnt button{border:0;border-radius:0;padding:4px 9px;font-size:15px}
+.cnt span{min-width:30px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);font-weight:700}
+.tag{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--acc);border:1px solid var(--acc2);padding:2px 7px}
+.tag:empty{display:none}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.tools .seg{display:flex;align-items:center;gap:6px}
+.tools .seg b{min-width:42px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:15px}
+.status{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;padding:3px 8px;letter-spacing:.1em;text-transform:uppercase;border:1px solid}
+.status:empty{display:none}
+.status.ok{color:var(--acc);border-color:var(--acc2);background:var(--accbg)}.status.bad{color:var(--warn);border-color:var(--warn);background:rgba(217,130,43,.1)}
+#pageWrap{width:100%;overflow:hidden;background:var(--bg);border:1px solid var(--line);padding:10px}
+#page{width:794px;min-width:794px;height:1123px;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.5);transform-origin:top left;padding:96px;font-family:Arial,"Liberation Sans",Helvetica,sans-serif;color:#000;position:relative;text-transform:none;letter-spacing:0}
+#page p{margin:0;white-space:pre-wrap;line-height:var(--lh,1.15);min-height:calc(var(--lh,1.15) * 1em)}
+#pgBody{column-fill:auto;column-gap:48px;overflow:hidden}
+#pgBody .grp{break-inside:avoid}
+#pgFoot{position:absolute;left:0;right:0;text-align:center;font:8pt Arial,"Liberation Sans",sans-serif;color:#8c8c8c}
+.warnlist{font-size:12px;color:var(--warn);margin-top:8px}
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:10px 12px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
+.bar::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--acc)}
+.bar button{flex:0 1 320px;padding:12px;font-size:16px}
+#msg{font-size:12px;color:var(--mut)}
+.sig{flex:1 0 100%;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.sig span{color:var(--red);font-weight:800;font-style:italic;letter-spacing:.1em}
+.sig i{display:inline-block;width:6px;height:6px;background:var(--acc);margin:0 9px 1px;vertical-align:middle}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.legend i{font-style:normal;color:var(--red);font-weight:700;font-family:'JetBrains Mono',monospace}
+.drop{border:1px dashed var(--line2);background:var(--bg);padding:18px;text-align:center}
+.drop.over{border-color:var(--acc);background:var(--accbg)}
+button.big{padding:13px 18px;font-size:17px;width:100%;max-width:380px}
+.aibox{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ai{font-size:13px;color:var(--mut);flex:1}
+.ai:empty{display:none}
+.ai.busy{color:var(--acc)}
+.ai.busy::before{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--acc);border-top-color:transparent;border-radius:50%;margin-right:7px;vertical-align:-1px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+details summary{cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:14px}
+details summary:hover{color:var(--tx)}
+.beta{display:inline-block;vertical-align:middle;font-size:12px;font-weight:800;letter-spacing:.14em;color:#0c0d0e;background:var(--warn);padding:3px 7px 2px;margin-left:6px;position:relative;top:-3px;font-style:normal}
+.betabar{position:relative;z-index:1;max-width:1156px;margin:0 auto 14px;border:1px solid var(--warn);border-left:3px solid var(--warn);background:rgba(217,130,43,.10);color:#e8c9a8;font-size:12.5px;padding:9px 12px}
+@media(max-width:1180px){.betabar{margin:0 12px 14px}}
+.betabar b{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--warn);margin-right:6px}
+header h1 .by{font-size:.62em;color:var(--mut);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+header h1 .by .yuri{font-size:1em}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span>C</span></div>
+  <div>
+    <h1>Cifra no Padrão <span class="by">por <span class="yuri">Yuri Machado</span></span> <span class="beta">Beta</span></h1>
+    <p>Envie o PDF ou DOCX de qualquer cifra e baixe no padrão: 1 página, 2 colunas, refrão em destaque e avisos em vermelho.</p>
+  </div>
+</header>
+<div class="betabar"><b>Fase de testes</b> Este app ainda está em fase de testes e pode errar acordes, repetições ou o ajuste da página. Confira sempre a cifra antes de levar para o ensaio ou o culto.</div>
+<main>
+  <section class="card" id="inCard">
+    <h2>1 · Enviar a cifra</h2>
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.docx,.txt,.cho,.pro,.chordpro,application/pdf,text/plain" hidden>
+      <button class="primary big" id="bFile">Enviar PDF, DOCX ou TXT</button>
+      <div class="hint" style="margin-top:6px">O Claude monta no padrão (refrão, voltas, avisos) e ajusta para 1 página.</div>
+      <div class="hint" style="margin-top:4px;color:var(--warn)">PDF salvo como imagem também funciona, mas a leitura pode ter pequenos erros pontuais. Confira antes de usar.</div>
+    </div>
+    <div style="margin-top:10px"><label class="f" for="obs">Observações para o Claude (opcional)</label>
+    <input type="text" id="obs" placeholder="ex.: “Cante” é o refrão; termina em D"></div>
+    <div class="aibox"><div id="aiStatus" class="ai"></div><button class="small" id="bStop" hidden>Parar</button></div>
+    <div class="row" style="margin-top:10px">
+      <div><label class="f" for="title">Título</label><input type="text" id="title" placeholder="Detecta sozinho"></div>
+      <div><label class="f" for="artist">Artista / versão</label><input type="text" id="artist" placeholder="Detecta sozinho"></div>
+    </div>
+    <details id="manual"><summary>Colar o texto da cifra / ver o texto lido</summary>
+    <div style="margin-top:8px"><textarea id="raw" spellcheck="false" placeholder="[Intro] C G Dm F&#10;&#10;[Primeira Parte]&#10;C                G&#10;Venho hoje derramar&#10;..."></textarea></div>
+    <div class="btns">
+      <button class="primary" id="bAI">Montar com o Claude</button>
+      <button id="bEx">Ver exemplo</button>
+      <button id="bClear">Limpar</button>
+    </div>
+    <p class="hint">Ao colar, o leitor automático monta na hora; “Montar com o Claude” refaz com mais critério.</p>
+    </details>
+  </section>
+
+  <section class="card" id="strCard">
+    <h2>2 · Ajustar <span id="keyTag" class="tag"></span></h2>
+    <div class="tools">
+      <div><label class="f">Tom</label><div class="seg"><button class="small" id="tDown">− ½</button><b id="tVal">0</b><button class="small" id="tUp">+ ½</button></div></div>
+      <div><label class="f" for="fs">Fonte</label><select id="fs"><option value="14">14 (padrão)</option><option value="13">13</option><option value="12">12</option><option value="11">11</option></select></div>
+      <div><label class="f" for="cols">Colunas</label><select id="cols"><option value="2">2 (padrão)</option><option value="1">1</option></select></div>
+      <div><label class="f" for="mg">Margens</label><select id="mg"><option value="1440">Normal 2,54 cm (padrão)</option><option value="1134">Média 2 cm</option><option value="720">Estreita 1,27 cm</option></select></div>
+      <div><label class="f" for="ls">Espaçamento</label><select id="ls"><option value="276">1,15 (padrão)</option><option value="240">Simples 1,0</option></select></div>
+      <div><label class="f" for="endc">Termina em</label><input type="text" id="endc" placeholder="auto"></div>
+    </div>
+    <div><label class="f" for="introI">Intro</label><input type="text" id="introI" placeholder="ex.: C G Dm F (2x)"></div>
+    <div class="items" id="items" style="margin-top:10px"></div>
+    <div class="legend"><span>Tracejado = aviso de volta</span><span><i>2x</i> = repetição (vermelho)</span></div>
+  </section>
+
+  <section class="card" id="previewCard">
+    <h2>3 · Prévia <span id="fit" class="status"></span></h2>
+    <div id="pageWrap"><div id="page"><div id="pgHead"></div><div id="pgBody"></div><div id="pgFoot">Cifras Yuri Machado</div></div></div>
+    <div id="warns" class="warnlist"></div>
+  </section>
+</main>
+<div class="bar"><button class="primary" id="bDl">Baixar .docx</button><span id="msg"></span><div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/*CORE*/
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLE=/*SAMPLE*/;
+const st={raw:'', title:'', artist:'', intro:'', items:[], fontPt:14, cols:2, mg:1440, line:276, semis:0, baseKey:'', endOverride:'', autoTitle:'', autoArtist:''};
+const cv=document.createElement('canvas').getContext('2d');
+const mcache=new Map();
+function measure(t,b,pt){ const k=(b?1:0)+'|'+pt+'|'+t; let v=mcache.get(k); if(v!==undefined) return v;
+  cv.font=`${b?'bold ':''}${pt*100}px Arial, "Liberation Sans", Helvetica, sans-serif`; v=cv.measureText(t).width/100; mcache.set(k,v); return v; }
+
+function reparse(){
+  const p=parseCifra(st.raw);
+  const b=buildItems(p);
+  st.items=b.items; st.intro=b.intro; st.autoTitle=p.title; st.autoArtist=[p.artist,p.capo].filter(Boolean).join(' · '); $('endc').value=b.end||'';
+  const fc=(st.items.find(i=>i.mode==='full'&&i.sec.lines.some(l=>(l.chords&&l.chords.length)||l.items))||{sec:{lines:[]}}).sec.lines.find(l=>(l.chords&&l.chords.length)||(l.items&&l.items.length));
+  const first=(p.key||'') || (b.intro.split(/\s+/)[0]) || (fc ? (fc.chords||fc.items)[0].name : '');
+  st.baseKey=rootKey(first);
+  $('introI').value=st.intro;
+  $('title').placeholder=p.title||'Detecta sozinho'; $('artist').placeholder=st.autoArtist||'Detecta sozinho';
+  renderItems(); render();
+}
+const KINDS=[['estrofe','Estrofe'],['refrao','Refrão'],['pre','Pré-refrão'],['ponte','Ponte'],['inst','Passagem'],['final','Final']];
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function firstLyric(it){ const l=it.sec.lines.find(x=>x.type==='lyric'); return l?l.text.trim():it.sec.lines.filter(x=>x.type==='chords').map(x=>x.items.map(i=>i.name).join(' ')).join(' '); }
+function renderItems(){
+  const byId=new Map(st.items.map(i=>[i.id,i]));
+  const box=$('items');
+  if(!st.items.length){ box.innerHTML='<p class="hint" style="margin:0">Cole uma cifra acima para ver as partes.</p>'; return; }
+  box.innerHTML=st.items.map((it,n)=>{
+    const cnt=`<div class="cnt"><button data-a="dec" data-id="${it.id}">−</button><span>${it.count}x</span><button data-a="inc" data-id="${it.id}">+</button></div>`;
+    if(it.mode==='aviso') return `<div class="it marker"><span class="num">${n+1}</span><div class="ctl"><span style="font-size:13px">${esc(it.lines.map(l=>l.map(x=>x.t).join('')).join(' / '))}</span></div><div class="ctl"><button class="small" data-a="del" data-id="${it.id}" title="Remover">✕</button></div></div>`;
+    if(it.mode==='marker'){ const r=byId.get(it.ref); return `<div class="it marker"><span class="num">${n+1}</span><div class="ctl"><span style="font-size:13px">↺ Volta: <b>${esc(r?r.name||'(sem nome)':'?')}</b></span></div><div class="ctl">${cnt}<button class="small" data-a="del" data-id="${it.id}" title="Remover">✕</button></div><div class="meta"><button class="small" data-a="expand" data-id="${it.id}">Escrever por extenso</button></div></div>`; }
+    return `<div class="it"><span class="num">${n+1}</span><div class="ctl"><select data-a="kind" data-id="${it.id}">${KINDS.map(([v,l])=>`<option value="${v}"${v===it.kind?' selected':''}>${l}</option>`).join('')}</select><input type="text" data-a="name" data-id="${it.id}" value="${esc(it.name)}" placeholder="nome do aviso"></div><div class="ctl">${cnt}<button class="small" data-a="del" data-id="${it.id}" title="Remover">✕</button></div><div class="meta">${esc(firstLyric(it))}</div></div>`;
+  }).join('');
+}
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]'); if(!b) return;
+  const id=+b.dataset.id; const i=st.items.findIndex(x=>x.id===id); if(i<0) return; const it=st.items[i];
+  if(b.dataset.a==='inc') it.count++;
+  if(b.dataset.a==='dec') it.count=Math.max(1,it.count-1);
+  if(b.dataset.a==='del'){ st.items.splice(i,1); if(it.mode==='full'){ // promove a primeira volta a texto completo
+      const j=st.items.findIndex(x=>x.mode==='marker'&&x.ref===id); if(j>=0){ const m=st.items[j]; Object.assign(m,{mode:'full',sec:it.sec,sig:it.sig,kind:it.kind,name:it.name}); m.id=id; delete m.ref; }
+      st.items=st.items.filter(x=>!(x.mode==='marker'&&x.ref===id&&x!==st.items[j])); } }
+  if(b.dataset.a==='expand'){ const r=st.items.find(x=>x.id===it.ref); if(r) Object.assign(it,{mode:'full',sec:r.sec,sig:r.sig+'#'+it.id,kind:r.kind,name:r.name}); delete it.ref; }
+  renderItems(); render();
+});
+$('items').addEventListener('change',e=>{ const t=e.target; if(t.dataset.a!=='kind') return; const it=st.items.find(x=>x.id===+t.dataset.id); it.kind=t.value;
+  const auto={refrao:'REFRÃO',pre:'PRÉ-REFRÃO',final:'FINAL'}; if(auto[it.kind]) it.name=auto[it.kind]; else if(['REFRÃO','PRÉ-REFRÃO','FINAL'].includes(it.name)) it.name=''; renderItems(); render(); });
+$('items').addEventListener('input',e=>{ const t=e.target; if(t.dataset.a!=='name') return; const it=st.items.find(x=>x.id===+t.dataset.id); it.name=t.value.toUpperCase(); const pos=t.selectionStart; t.value=it.name; t.setSelectionRange(pos,pos); render(); });
+
+function curState(){ return {...st, title:$('title').value.trim()||st.autoTitle, artist:$('artist').value.trim()||st.autoArtist, intro:$('introI').value.trim(), endOverride:$('endc').value.trim()}; }
+let lastDoc=null;
+function runsHtml(p){ return p.runs.map(r=>{ const s=[]; if(r.b) s.push('font-weight:700'); if(r.red) s.push('color:#f00'); if(r.font&&r.font!=='Arial') s.push(`font-family:"${r.font}",Garamond,Georgia,serif`); s.push(`font-size:${r.sz/2}pt`); return `<span style="${s.join(';')}">${esc(r.t)}</span>`; }).join(''); }
+function pHtml(p){ const s=[`font-size:${(p.sz||28)/2}pt`]; if(p.left) s.push(`padding-left:${p.left/15}px`); if(p.first) s.push(`text-indent:${p.first/15}px`); if(p.jc) s.push('text-align:center'); return `<p style="${s.join(';')}">${p.runs.length?runsHtml(p):'&#8203;'}</p>`; }
+function render(){
+  const s=curState(); const d=buildDoc(s, measure); lastDoc={d, s};
+  $('tVal').textContent=(s.semis>0?'+':'')+s.semis; $('keyTag').textContent=d.key?('Tom: '+d.key):'';
+  $('endc').placeholder=d.lastChord?('auto: '+d.lastChord):'auto';
+  const head=d.P.filter(p=>p.head), body=d.P.filter(p=>!p.head);
+  $('pgHead').innerHTML=head.map(pHtml).join('');
+  let html='', g=null, open=false;
+  // agrupa como o Word: parágrafos ligados por "manter com o próximo" ficam juntos
+  for(const p of body){ if(!open){ html+='<div class="grp">'; open=true; } html+=pHtml(p); if(!p.keep){ html+='</div>'; open=false; } }
+  if(open) html+='</div>';
+  const mpx=s.mg/15; $('page').style.padding=mpx+'px'; $('pgFoot').style.bottom=(Math.max(284,Math.round(s.mg/2))/15)+'px'; $('page').style.setProperty('--lh', s.line===240?'1.149':'1.322'); // altura real de linha do Arial no Word
+  const pb=$('pgBody'); pb.innerHTML=html; pb.style.columnCount=s.cols;
+  const avail=1123-2*mpx-$('pgHead').offsetHeight; pb.style.height=avail+'px';
+  // folga de 2 linhas: o Word/LibreOffice enche a página um pouco antes da prévia
+  const slack=1*s.fontPt*1.333*(s.line===240?1.149:1.322);
+  pb.style.height=(avail-slack)+'px';
+  const over=pb.scrollWidth>pb.clientWidth+2 || pb.scrollHeight>avail-slack+2;
+  pb.style.height=avail+'px';
+  const fit=$('fit'); if(!st.items.length&&!s.intro){fit.textContent='';fit.className='status';}
+  else { fit.textContent=over?'Passou de 1 página':'Cabe em 1 página'; fit.className='status '+(over?'bad':'ok'); }
+  // linhas mais largas que a coluna (quebram e desalinham acordes)
+  const colW=(794-2*mpx-(s.cols>1?48:0))/s.cols*0.75; const wide=[];
+  for(const p of body){ if(!p.chordRow && !p.lyric) continue; const w=p.runs.reduce((a,r)=>a+measure(r.t,!!r.b,r.sz/2),0)+(p.left||0)/20; if(w>colW && p.runs.some(r=>r.t.trim())) wide.push(p.runs.map(r=>r.t).join('').trim()); }
+  $('warns').innerHTML=(over?'<div>Dica: diminua a fonte ou as margens, ou transforme repetições em aviso de volta.</div>':'')+
+    (wide.length?`<div>${wide.length} linha(s) mais larga(s) que a coluna vão quebrar no Word: “${esc(wide[0].slice(0,40))}…”. Use fonte menor ou 1 coluna.</div>`:'');
+  scalePage(); saveDraft();
+  return {over, wide:wide.length, splits:d.splits||0};
+}
+function scalePage(){ const w=$('pageWrap').clientWidth-20; const k=Math.min(1,w/794); $('page').style.transform=`scale(${k})`; $('pageWrap').style.height=(1123*k+20)+'px'; }
+window.addEventListener('resize',scalePage);
+
+let tmr; $('raw').addEventListener('input',()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ st.raw=$('raw').value; reparse(); },250); });
+['title','artist','introI','endc'].forEach(id=>$(id).addEventListener('input',render));
+$('fs').addEventListener('change',e=>{st.fontPt=+e.target.value; render();});
+$('cols').addEventListener('change',e=>{st.cols=+e.target.value; render();});
+$('mg').addEventListener('change',e=>{st.mg=+e.target.value; render();});
+$('ls').addEventListener('change',e=>{st.line=+e.target.value; render();});
+$('tUp').onclick=()=>{st.semis=st.semis>=11?0:st.semis+1; render();};
+$('tDown').onclick=()=>{st.semis=st.semis<=-11?0:st.semis-1; render();};
+$('bEx').onclick=()=>{ $('raw').value=SAMPLE; $('title').value=''; $('artist').value=''; st.raw=SAMPLE; st.semis=0; $('endc').value=''; reparse(); };
+$('bClear').onclick=()=>{ $('raw').value=''; $('title').value=''; $('artist').value=''; $('endc').value=''; st.raw=''; st.semis=0; reparse(); };
+
+function saveDraft(){ try{ localStorage.setItem('cifra-draft', JSON.stringify({raw:st.raw,title:$('title').value,artist:$('artist').value})); }catch(e){} }
+function loadDraft(){ try{ const d=JSON.parse(localStorage.getItem('cifra-draft')||'null'); if(d&&d.raw){ $('raw').value=d.raw; $('title').value=d.title||''; $('artist').value=d.artist||''; st.raw=d.raw; return true; } }catch(e){} return false; }
+
+let downloads=null;
+$('bDl').onclick=async()=>{
+  if(!lastDoc||(!st.items.length&&!lastDoc.s.intro)){ $('msg').textContent='Cole uma cifra primeiro.'; return; }
+  if(!downloads){ $('msg').textContent='Download indisponível nesta visualização. Abra a página no claude.ai.'; return; }
+  const bytes=makeDocx(lastDoc.d.P, lastDoc.s.cols, lastDoc.s.mg, lastDoc.s.line);
+  const name=(lastDoc.s.title||'Cifra').replace(/\s*[\\/:*?"<>|]+\s*/g,' - ').replace(/\s+/g,' ').trim()+'.docx';
+  try{ await downloads.save({filename:name, data:new Blob([bytes])}); $('msg').textContent='Pronto: '+name; }
+  catch(err){ const c=err&&err.code; $('msg').textContent= c==='declined'?'Download cancelado.': c==='rate_limited'?'Aguarde um instante e tente de novo.':'Não foi possível baixar aqui.'; }
+};
+(async()=>{ try{ if(window.claude&&claude.use) downloads=await claude.use('downloads'); }catch(e){} if(!downloads) $('msg').textContent='Para baixar, abra no claude.ai.'; })();
+
+if(!loadDraft()){ $('raw').value=SAMPLE; st.raw=SAMPLE; }
+reparse();
+</script>
+<script>
+/*AI*/
+</script>
+</body>
+</html>

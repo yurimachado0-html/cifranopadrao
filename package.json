@@ -1,0 +1,17 @@
+{
+  "name": "cifranopadrao",
+  "private": true,
+  "description": "Cifra no Padrão por Yuri Machado — código-fonte e build da versão web",
+  "scripts": { "build": "cd src && python3 build.py && cp web/index.html ../index.html" },
+  "devDependencies": {
+    "pdfjs-dist": "3.11.174",
+    "jszip": "3.10.1",
+    "esbuild": "^0.24.0",
+    "@fontsource/barlow": "^5.0.0",
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "@fontsource/jetbrains-mono": "^5.0.0",
+    "tesseract.js": "^5.1.0",
+    "tesseract.js-core": "^5.1.0",
+    "@tesseract.js-data/por": "^1.0.0"
+  }
+}
