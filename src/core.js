@@ -253,7 +253,9 @@ function buildItems(parsed){
     const hasLyrics=s.lines.some(l=>l.type==='lyric');
     if(s.kind==='intro' && !hasLyrics && !items.length){
       intro=[s.introText||'', s.lines.filter(l=>l.type==='chords').map(l=>l.items.map(i=>i.name).join(' ')+(l.extra?' ('+l.extra+')':'')).join(' ')].filter(Boolean).join(' ');
-      if(s.count>1) intro+=` (${s.count}x)`;
+      { const T=intro.split(/\s+/).filter(Boolean); let k0=1; // "Am F Dm G Am Am F Dm G Am" -> "Am F Dm G Am (2x)"
+        if(!/[()]/.test(intro)) for(const k of [4,3,2]){ if(T.length%k) continue; const n=T.length/k; if(n<2) continue; let ok=true; for(let j=n;j<T.length&&ok;j++) if(T[j]!==T[j%n]) ok=false; if(ok){ intro=T.slice(0,n).join(' '); k0=k; break; } }
+        const tot=k0*(s.count||1); if(tot>1) intro+=` (${tot}x)`; }
       continue;
     }
     let cnt=s.count||1;
@@ -285,8 +287,27 @@ function buildItems(parsed){
       if(last && last.mode==='marker' && last.ref===ref.id && !note && !last.note) last.count+=cnt; else items.push({id:++_id, mode:'marker', ref:ref.id, count:cnt, note});
       continue;
     }
-    // parte que é o começo de outra já escrita (repetição parcial)
+    // parte que começa com outra inteira já escrita e acrescenta algo (ex.: final = refrão + última frase repetida)
     const L=lyricList(s);
+    { const ref=L.length>=3 && items.find(i=>i.mode==='full' && (()=>{ const R=lyricList(i.sec); return new Set(R).size>=2 && L.length>R.length && R.every((x,k)=>x===L[k]); })());
+      let R=null, cut=-1, okCh=false;
+      if(ref){ R=lyricList(ref.sec); let n=0;
+        s.lines.forEach((l,k)=>{ if(cut<0 && l.type==='lyric' && norm(l.text)){ n++; if(n===R.length) cut=k; } });
+        okCh=!chordDiff(ref.sec,{lines:s.lines.slice(0,cut+1)}).length; }
+      if(ref && okCh){
+        if(last && last.mode==='marker' && last.ref===ref.id && !last.note) last.count+=cnt; else items.push({id:++_id, mode:'marker', ref:ref.id, count:cnt});
+        const rest=s.lines.slice(cut+1).filter(l=>l.type!=='gap'); const RS=new Set(R);
+        const RC=new Set(chordNames(ref.sec));
+        if(rest.length && rest.every(l=>l.type==='lyric' && RS.has(norm(l.text)) && l.chords.every(x=>RC.has(x.name)))){
+          const lines=[]; for(let k=0;k<rest.length;){ let j=k; while(j<rest.length && norm(rest[j].text)===norm(rest[k].text)) j++;
+            const ln=[{t:rest[k].text.trim(), red:true, b:ref.kind==='refrao'}]; if(j-k>1) ln.push({t:` (${j-k}x)`, red:true, b:true}); lines.push(ln); k=j; }
+          items.push({id:++_id, mode:'aviso', lines, closed:true, rep:true});
+        } else if(rest.some(l=>l.type==='lyric')){
+          const s2={label:'', count:1, kind:['refrao','final'].includes(s.kind)?'final':s.kind, lines:rest};
+          const it={id:++_id, mode:'full', sec:s2, sig:sig(s2), kind:s2.kind, name:'', count:1}; it.name=defaultName(s2); items.push(it); seen.set(it.sig,it);
+        }
+        continue; } }
+    // parte que é o começo de outra já escrita (repetição parcial)
     if(L.length>=2){
       const ref=items.find(i=>i.mode==='full' && (()=>{ const R=lyricList(i.sec); return R.length>L.length && L.every((x,k)=>x===R[k]); })());
       if(ref){ const lastLy=s.lines.filter(l=>l.type==='lyric').pop().text.trim().split(/\s+/).pop().replace(/[.,!?;:]+$/,'');
@@ -382,7 +403,7 @@ function buildDoc(st, measure){
     if(it.mode==='aviso'){ // linha de aviso livre: [{t,red}] por linha
       if(!it.attach){ group++; if(!firstBody) blank(group); }
       firstBody=false;
-      for(const ln of it.lines) P.push({runs:ln.map(x=>run(x.t,{b:x.b!==false,red:!!x.red})), first:720, group});
+      for(const ln of it.lines) P.push({runs:ln.map(x=>run(x.t,{b:x.b!==false,red:!!x.red})), ...(it.rep?{left:720}:{first:720}), group});
       continue;
     }
     group++;

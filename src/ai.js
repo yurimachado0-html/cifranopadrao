@@ -219,7 +219,7 @@ function autoFit(){
   // escolhe a combinação que cabe com menos linhas quebradas, sem diminuir muito a fonte
   let pick=null, best=1e9;
   for(const f of FITS){ [st.fontPt,st.mg,st.line]=f; st.joinShort=!!f[3]; const r=render(); if(r.over) continue;
-    const score=r.splits+(14-f[0])*2.5+(f[3]?0.5:0)+r.wide*3; if(score<best-1e-9){ best=score; pick=f; } if(r.splits===0 && !r.wide) break; }
+    const score=r.splits+(14-f[0])*10+(f[3]?0.5:0)+r.wide*3; if(score<best-1e-9){ best=score; pick=f; } if(r.splits===0 && !r.wide) break; }
   if(!pick) pick=FITS[FITS.length-1];
   [st.fontPt,st.mg,st.line]=pick; st.joinShort=!!pick[3]; $('fs').value=pick[0]; $('mg').value=pick[1]; $('ls').value=pick[2];
   const r=render();
