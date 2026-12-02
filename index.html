@@ -244,11 +244,11 @@ header h1 .by .yuri{font-size:1em}
     <input type="hidden" id="obs">
     <div class="aibox"><div id="aiStatus" class="ai"></div><button class="small" id="bStop" hidden>Parar</button></div>
     <div class="row" style="margin-top:10px">
-      <div><label class="f" for="title">Título</label><input type="text" id="title" placeholder="Detecta sozinho"></div>
-      <div><label class="f" for="artist">Artista / versão</label><input type="text" id="artist" placeholder="Detecta sozinho"></div>
+      <div><label class="f" for="title">Título</label><input type="text" id="title" autocomplete="off" placeholder="Detecta sozinho"></div>
+      <div><label class="f" for="artist">Artista / versão</label><input type="text" id="artist" autocomplete="off" placeholder="Detecta sozinho"></div>
     </div>
     <details id="manual"><summary>Colar o texto da cifra / ver o texto lido</summary>
-    <div style="margin-top:8px"><textarea id="raw" spellcheck="false" placeholder="[Intro] C G Dm F&#10;&#10;[Primeira Parte]&#10;C                G&#10;Venho hoje derramar&#10;..."></textarea></div>
+    <div style="margin-top:8px"><textarea id="raw" autocomplete="off" spellcheck="false" placeholder="[Intro] C G Dm F&#10;&#10;[Primeira Parte]&#10;C                G&#10;Venho hoje derramar&#10;..."></textarea></div>
     <div class="btns">
       <button class="primary" id="bAI">Montar</button>
       <button id="bEx">Ver exemplo</button>
@@ -266,9 +266,9 @@ header h1 .by .yuri{font-size:1em}
       <div><label class="f" for="cols">Colunas</label><select id="cols"><option value="2">2 (padrão)</option><option value="1">1</option></select></div>
       <div><label class="f" for="mg">Margens</label><select id="mg"><option value="1440">Normal 2,54 cm (padrão)</option><option value="1134">Média 2 cm</option><option value="720">Estreita 1,27 cm</option></select></div>
       <div><label class="f" for="ls">Espaçamento</label><select id="ls"><option value="276">1,15 (padrão)</option><option value="240">Simples 1,0</option></select></div>
-      <div><label class="f" for="endc">Termina em</label><input type="text" id="endc" placeholder="auto"></div>
+      <div><label class="f" for="endc">Termina em</label><input type="text" id="endc" autocomplete="off" placeholder="auto"></div>
     </div>
-    <div><label class="f" for="introI">Intro</label><input type="text" id="introI" placeholder="ex.: C G Dm F (2x)"></div>
+    <div><label class="f" for="introI">Intro</label><input type="text" id="introI" autocomplete="off" placeholder="ex.: C G Dm F (2x)"></div>
     <div class="items" id="items" style="margin-top:10px"></div>
     <div class="legend"><span>Tracejado = aviso de volta</span><span><i>2x</i> = repetição (vermelho)</span></div>
   </section>
@@ -59797,7 +59797,11 @@ function render() {
   $("keyTag").textContent = d.key ? "Tom: " + d.key : "";
   $("endc").placeholder = d.lastChord ? "auto: " + d.lastChord : "auto";
   const head = d.P.filter((p) => p.head), body = d.P.filter((p) => !p.head);
-  $("pgHead").innerHTML = head.map(pHtml).join("");
+  const vazio = !st.items.length && !s.intro;
+  $("pgHead").innerHTML = vazio ? '<p style="text-align:center;color:#9a9a9a;font:14pt Arial;margin-top:300px">A pr\xE9via da cifra aparece aqui.</p>' : head.map(pHtml).join("");
+  if (vazio) {
+    body.length = 0;
+  }
   let html = "", g = null, open = false;
   for (const p of body) {
     if (!open) {
@@ -59903,10 +59907,6 @@ $("bClear").onclick = () => {
   reparse();
 };
 function saveDraft() {
-  try {
-    localStorage.setItem("cifra-draft", JSON.stringify({ raw: st.raw, title: $("title").value, artist: $("artist").value }));
-  } catch (e) {
-  }
 }
 function loadDraft() {
   try {
@@ -59949,10 +59949,20 @@ $("bDl").onclick = async () => {
   }
   if (!downloads) $("msg").textContent = "Para baixar, abra no claude.ai.";
 })();
-if (!loadDraft()) {
-  $("raw").value = SAMPLE;
-  st.raw = SAMPLE;
+try {
+  localStorage.removeItem("cifra-draft");
+} catch (e) {
 }
+["raw", "title", "artist", "introI", "endc", "obs"].forEach((id) => {
+  const el = $(id);
+  if (el) el.value = "";
+});
+$("fs").value = "14";
+$("mg").value = "1440";
+$("ls").value = "276";
+$("cols").value = "2";
+st.raw = "";
+st.semis = 0;
 reparse();
 </script>
 <script>
