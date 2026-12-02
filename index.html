@@ -218,6 +218,8 @@ details summary:hover{color:var(--tx)}
 .betabar{position:relative;z-index:1;max-width:1156px;margin:0 auto 14px;border:1px solid var(--warn);border-left:3px solid var(--warn);background:rgba(217,130,43,.10);color:#e8c9a8;font-size:12.5px;padding:9px 12px}
 @media(max-width:1180px){.betabar{margin:0 12px 14px}}
 .betabar b{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--warn);margin-right:6px}
+header h1 .by{font-size:.62em;color:var(--mut);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+header h1 .by .yuri{font-size:1em}
 </style>
 <script>window.CIFRA_WEB=true;window.claude={use:function(n){return Promise.resolve(n==="downloads"?{save:function(o){var u=URL.createObjectURL(new Blob([o.data],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));var a=document.createElement("a");a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return Promise.resolve({status:"saved"})}}:null)}};</script>
 </head>
@@ -225,7 +227,7 @@ details summary:hover{color:var(--tx)}
 <header>
   <div class="logo"><span>C</span></div>
   <div>
-    <h1>Cifra no Padrão <span class="yuri">Yuri Machado</span> <span class="beta">Beta</span></h1>
+    <h1>Cifra no Padrão <span class="by">por <span class="yuri">Yuri Machado</span></span> <span class="beta">Beta</span></h1>
     <p>Envie o PDF ou DOCX de qualquer cifra e baixe no padrão: 1 página, 2 colunas, refrão em destaque e avisos em vermelho.</p>
   </div>
 </header>
