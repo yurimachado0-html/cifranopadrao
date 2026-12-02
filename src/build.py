@@ -79,6 +79,11 @@ HEAD_WEB="""<link rel="icon" href="/favicon.ico" sizes="any">
 web=web.replace('<title>',HEAD_WEB+'<title>',1)
 web=web.replace('<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026</div>','<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026<i></i><a href="/termos.html" style="color:inherit">Termos e privacidade</a></div>')
 assert 'termos.html' in web and 'og:image' in web
+import os
+web=web.replace('<meta name="description"','<meta name="theme-color" content="#0c0d0e">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Cifra no Padrão">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n<meta name="description"',1)
+_ib=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'install_banner.html')).read()
+i=web.rfind('</body>'); web=web[:i]+_ib+web[i:]
+assert 'id="inst"' in web
 import os; os.makedirs('web',exist_ok=True)
 open('web/index.html','w').write(web)
 print('web', len(web)//1024,'KB')

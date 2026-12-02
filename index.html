@@ -122,6 +122,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0c0d0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cifra no Padrão">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="description" content="Envie o PDF ou DOCX de qualquer cifra e baixe pronta no padrão: 1 página, 2 colunas, refrão em destaque e avisos em vermelho.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cifra no Padrão">
@@ -60530,6 +60535,44 @@ drop.addEventListener("drop", (e) => {
   }
 })();
 
+</script>
+<style>
+#inst{position:fixed;z-index:6;left:10px;right:10px;max-width:520px;margin:0 auto;background:#141618;border:1px solid var(--line2,#33383d);border-left:3px solid var(--acc,#A2CA44);box-shadow:0 10px 40px rgba(0,0,0,.6);padding:12px 14px 12px 12px;display:none;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#cfd3d6}
+#inst.on{display:flex}
+#inst .ic{flex:0 0 40px;height:40px;background:var(--acc,#A2CA44);clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);display:grid;place-items:center;font:800 24px 'Barlow Condensed',sans-serif;color:#0c0d0e}
+#inst b.t{display:block;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e7e9ea;margin-bottom:2px}
+#inst ol{margin:4px 0 0;padding-left:18px}#inst li{margin:2px 0}
+#inst svg{width:17px;height:17px;vertical-align:-3px;color:#4ea3ff}
+#inst .acts{display:flex;gap:8px;margin-top:10px}
+#inst .acts button{padding:8px 12px;font-size:14px}
+#inst .x{position:absolute;right:6px;top:4px;background:none;border:0;color:#8a9197;font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
+</style>
+<div id="inst" role="dialog" aria-label="Instalar como aplicativo"><div class="ic">C</div><div style="flex:1;padding-right:18px"><b class="t">Use como aplicativo</b><div id="instTx"></div><div class="acts"><button class="primary" id="instGo" style="display:none">Instalar</button><button id="instNo">Agora não</button></div></div><button class="x" id="instX" aria-label="Fechar">×</button></div>
+<script>
+(function(){
+var ua=navigator.userAgent||'';
+var mobile=/Android|iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+if(!mobile||standalone)return;
+try{var d=+localStorage.getItem('instDismiss')||0;if(Date.now()-d<14*864e5)return;}catch(e){}
+var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var box=document.getElementById('inst'),tx=document.getElementById('instTx'),go=document.getElementById('instGo'),deferred=null;
+var share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+if(ios){
+  tx.innerHTML='Adicione na tela de início e abra direto, como um app:<ol><li>Toque em <b>Compartilhar</b> '+share+(/CriOS|FxiOS|EdgiOS/.test(ua)?' (na barra de endereço)':' (na barra do Safari)')+'</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b></li></ol>';
+}else{
+  tx.innerHTML='Adicione na tela inicial e abra direto, como um app:<ol><li>Toque no menu <b>⋮</b> do navegador</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li></ol>';
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;tx.innerHTML='Instale na tela inicial e abra direto, como um app, sem precisar procurar o site.';go.style.display='';});
+go.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){hide(true)});deferred=null;};
+function place(){var b=document.querySelector('.bar');box.style.bottom=((b?b.offsetHeight:0)+10)+'px';}
+function hide(save){box.classList.remove('on');if(save){try{localStorage.setItem('instDismiss',Date.now())}catch(e){}}}
+document.getElementById('instNo').onclick=function(){hide(true)};
+document.getElementById('instX').onclick=function(){hide(true)};
+window.addEventListener('appinstalled',function(){hide(true)});
+window.addEventListener('resize',place);
+setTimeout(function(){place();box.classList.add('on');},1500);
+})();
 </script>
 </body>
 </html>
