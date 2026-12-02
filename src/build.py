@@ -27,7 +27,8 @@ assert 'cdnjs' not in st
 main_start=st.index('<script>\nconst $=id=>')
 main_end=st.index('</script>',main_start)
 main=st[main_start+len('<script>'):main_end].replace('/*SAMPLE*/',SAMPLE)
-st=st[:main_start]+'<script>'+lower(main)+st[main_end:]
+LM=lower(main)
+st=st[:main_start]+'<script>'+LM+st[main_end:]
 import base64
 F=LIB+'@fontsource/'
 faces=''
@@ -39,7 +40,8 @@ st=st.replace('/*FONTS*/',faces)
 import re as _re
 st=_re.sub(r'<link rel="preconnect"[^>]*>\n<link href="https://fonts.googleapis.com[^>]*>\n','',st)
 assert 'fonts.googleapis' not in st
-st=st.replace('/*CORE*/',lower(c)).replace('/*AI*/',lower(a))
+LC=lower(c); LA=lower(a)
+st=st.replace('/*CORE*/',LC).replace('/*AI*/',LA)
 st=st.replace('<head>','<head>\n<script>'+lower(open('shim.js').read())+'</script>',1)
 st=st.replace('<meta name="viewport" content="width=device-width, initial-scale=1">','<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Cifra no Padrão">\n<meta name="theme-color" content="#161616">')
 keybox='''    <details id="keyBox"><summary>Claude (opcional): chave da API</summary>
@@ -84,6 +86,26 @@ web=web.replace('<meta name="description"','<meta name="theme-color" content="#0
 _ib=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'install_banner.html')).read()
 i=web.rfind('</body>'); web=web[:i]+_ib+web[i:]
 assert 'id="inst"' in web
+
+# proteção da versão web: core+principal+ia num só bloco ofuscado e travado no domínio
+def protect(js):
+    import tempfile
+    d=tempfile.mkdtemp(); i=os.path.join(d,'in.js'); o=os.path.join(d,'out.js')
+    open(i,'w').write(js)
+    r=subprocess.run([LIB+'.bin/javascript-obfuscator',i,'--output',o,'--compact','true','--target','browser',
+      '--rename-globals','true','--identifier-names-generator','hexadecimal','--string-array','true','--string-array-encoding','base64',
+      '--string-array-threshold','0.75','--split-strings','false','--self-defending','true','--simplify','true',
+      '--control-flow-flattening','false','--dead-code-injection','false','--unicode-escape-sequence','false',
+      '--domain-lock','.cifranopadrao.pages.dev,.machadofilms.com.br,localhost','--domain-lock-redirect-url','https://cifranopadrao.pages.dev'],capture_output=True,text=True)
+    if r.returncode: raise SystemExit(r.stderr or r.stdout)
+    return '/*! Cifra no Padrão (c) 2026 Yuri Machado. Todos os direitos reservados. Proibida a cópia, modificação ou redistribuição. */\n'+open(o).read()
+import re as _r2
+def _blk(js):
+    m=_r2.search(r'<script>\s*'+_r2.escape(js)+r'\s*</script>',web)
+    assert m, 'bloco nao encontrado'; return m
+mC=_blk(LC); web=web[:mC.start()]+web[mC.end():]
+mA=_blk(LA); web=web[:mA.start()]+web[mA.end():]
+mM=_blk(LM); web=web[:mM.start()]+'<script>'+protect(LC+'\n;'+LM+'\n;'+LA).replace('</script','<\\/script')+'</script>'+web[mM.end():]
 import os; os.makedirs('web',exist_ok=True)
 open('web/index.html','w').write(web)
 print('web', len(web)//1024,'KB')

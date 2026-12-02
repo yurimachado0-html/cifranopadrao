@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/src/*", "/functions/*", "/package.json", "/package-lock.json", "/README.md", "/LICENSE", "/.gitignore", "/_routes.json"],
+  "exclude": []
+}

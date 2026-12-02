@@ -16,3 +16,10 @@ Feito por Yuri Machado.
 - `src/build.py`: gera a página final (bibliotecas e fontes embutidas).
 
 Para gerar de novo: `npm install` e depois `npm run build` (precisa de Python 3). O `index.html` da raiz é o arquivo publicado pelo Cloudflare Pages.
+
+
+## Licença
+
+© 2026 Yuri Machado. Todos os direitos reservados. Veja o arquivo LICENSE.
+
+O `index.html` publicado é gerado com o código ofuscado e travado no domínio do site (`npm run build`).
