@@ -77,7 +77,7 @@ HEAD_WEB="""<link rel="icon" href="/favicon.ico" sizes="any">
 <meta name="twitter:image" content="https://cifranopadrao.pages.dev/og.jpg">
 """
 web=web.replace('<title>',HEAD_WEB+'<title>',1)
-web=web.replace('<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026</div>','<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026<i></i><a href="/termos.html" style="color:inherit">Termos e privacidade</a></div>')
+web=web.replace('<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026</div>','<div class="sig">Feito por <span>Yuri Machado</span><i></i>© 2026<i></i><a href="https://instagram.com/yurimachado0" target="_blank" rel="noopener" style="color:inherit">@yurimachado0</a><i></i><a href="/termos.html" style="color:inherit">Termos e privacidade</a></div>')
 assert 'termos.html' in web and 'og:image' in web
 import os
 web=web.replace('<meta name="description"','<meta name="theme-color" content="#0c0d0e">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Cifra no Padrão">\n<meta name="apple-mobile-web-app-status-bar-style" content="black">\n<meta name="description"',1)
