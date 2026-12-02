@@ -236,7 +236,8 @@ details summary:hover{color:var(--tx)}
     <div class="drop" id="drop">
       <input type="file" id="file" accept=".pdf,.docx,.txt,.cho,.pro,.chordpro,application/pdf,text/plain" hidden>
       <button class="primary big" id="bFile">Enviar PDF, DOCX ou TXT</button>
-      <div class="hint" style="margin-top:6px">Monta no padrão (refrão, voltas, avisos) e ajusta para 1 página. Funciona sem internet depois de aberto.</div>
+      <div class="hint" style="margin-top:6px">Monta no padrão (refrão, voltas, avisos) e ajusta para 1 página.</div>
+      <div class="hint" style="margin-top:4px;color:var(--warn)">PDF salvo como imagem também funciona, mas a leitura pode ter pequenos erros pontuais. Confira antes de usar.</div>
     </div>
     <input type="hidden" id="obs">
     <div class="aibox"><div id="aiStatus" class="ai"></div><button class="small" id="bStop" hidden>Parar</button></div>
@@ -58857,7 +58858,7 @@ function parseCifra(raw) {
     const h = parseHeader(l);
     return h && !["intro", "final"].includes(kindFromLabel(h.label)) && !/^tab\b/i.test(h.label) || /^\{(soc|start_of_chorus|c|comment)\b/i.test(l.trim());
   });
-  let cur = null, pending = null, started = false, skipTab = false, composer = "", feat = "";
+  let cur = null, pending = null, started = false, skipTab = false, skipNextChord = false, composer = "", feat = "";
   const pre = [];
   const newSec = (label) => {
     cur = { label: label ? cleanLabel(label) : "", count: countFrom(label), lines: [] };
@@ -58936,6 +58937,15 @@ function parseCifra(raw) {
     if (term) {
       out.end = term[1];
       continue;
+    }
+    if (/^parte\s+\d+\s+de\s+\d+$/i.test(t)) {
+      skipNextChord = true;
+      continue;
+    }
+    if (t && t.length <= 2 && !/[aeiouáéíóúãõâêô]/i.test(t) && !isChordLine(t)) continue;
+    if (skipNextChord) {
+      skipNextChord = false;
+      if (isChordLine(line)) continue;
     }
     if (isTabLine(line) || /^[\s|:\-0-9hpbrx\/\\~()]+$/.test(t) && /[-|]{2,}/.test(t)) continue;
     if (!t) {
@@ -59945,6 +59955,8 @@ reparse();
 </script>
 <script>
 var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
 var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
@@ -59960,6 +59972,7 @@ var __spreadValues = (a, b) => {
     }
   return a;
 };
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 function isTok(t) {
   return isChord(t) || EXTRA_RE.test(t);
@@ -60028,11 +60041,12 @@ function layoutToText(lines) {
   }
   return out.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
-function groupByY(words) {
+function groupByY(words, tol) {
+  tol = tol || 2.5;
   const lines = [];
   words.sort((a, b) => a.y - b.y || a.x - b.x);
   for (const w of words) {
-    const L = lines.find((l) => Math.abs(l.y - w.y) <= 2.5);
+    const L = lines.find((l) => Math.abs(l.y - w.y) <= tol);
     if (L) L.words.push(w);
     else lines.push({ y: w.y, words: [w] });
   }
@@ -60070,27 +60084,118 @@ async function pdfToText(buf) {
       let m;
       while (m = re.exec(it.str)) words.push({ s: m[0], x: x0 + m.index * cw, x2: x0 + (m.index + m[0].length) * cw, y });
     }
-    const lines = groupByY(words);
-    const mid = vp.width / 2;
-    const twoCol = words.filter((w) => w.x >= mid - 2).length > words.length * 0.2;
-    if (!twoCol) {
-      all.push(...withGaps(lines), { gap: true });
-      continue;
-    }
-    const L = [], R = [];
-    for (const line of lines) {
-      const lw = line.words.filter((w) => w.x < mid - 2), rw = line.words.filter((w) => w.x >= mid - 2);
-      if (lw.length && rw.length) {
-        const a = lw[lw.length - 1], b = rw[0];
-        if (b.x - a.x2 < 12 && a.x2 > mid - 60) {
-          L.push({ y: line.y, words: line.words });
-          continue;
-        }
+    all.push(...pageLines(words, vp.width, 1, p === 1 ? vp.height : 1));
+  }
+  return layoutToText(all);
+}
+function pageLines(words, width, k, height) {
+  const lines = groupByY(words, k === 1 ? 2.5 : 5 * k);
+  const mid = width / 2;
+  const phraseRight = lines.filter((l) => {
+    const r = l.words.filter((w) => w.x >= mid - 2 * k);
+    return r.length >= 3 && r.some((w) => !isChord(w.s));
+  }).length;
+  const twoCol = phraseRight >= 2 || words.filter((w) => w.x >= mid - 2 * k).length > words.length * 0.2;
+  if (!twoCol) return [...withGaps(lines), { gap: true }];
+  const L = [], R = [];
+  for (const line of lines) {
+    const lw = line.words.filter((w) => w.x < mid - 2 * k), rw = line.words.filter((w) => w.x >= mid - 2 * k);
+    if (lw.length && rw.length && (!height || line.y < height * 0.22)) {
+      const a = lw[lw.length - 1], b = rw[0];
+      if (b.x - a.x2 < 12 * k && a.x2 > mid - 60 * k) {
+        L.push({ y: line.y, words: line.words });
+        continue;
       }
-      if (lw.length) L.push({ y: line.y, words: lw });
-      if (rw.length) R.push({ y: line.y, words: rw });
     }
-    all.push(...withGaps(L), ...withGaps(R));
+    if (lw.length) L.push({ y: line.y, words: lw });
+    if (rw.length) R.push({ y: line.y, words: rw });
+  }
+  return [...withGaps(L), ...withGaps(R)];
+}
+function loadScript(src) {
+  return new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => no(new Error("n\xE3o carregou " + src));
+    document.head.appendChild(s);
+  });
+}
+const OCR_FIX = [[/^([A-G])[ée&£€8$tfil#]{1,3}(?=m|M|7|9|2|4|6|\/|\(|sus|add|dim|$)/, "$1#"], [/^([A-G]#?m)\?$/, "$17"], [/^([A-G]#?m?)[Oo]$/, "$19"], [/^([A-G]#?)(m)?[Il|]$/, "$1$27"]];
+function fixChordTok(t) {
+  let s = t.replace(/[‘’'`´,.:;]+$/, "").replace(/^[‘’'`´]+/, "");
+  const par = /^\(.*\)$/.test(s);
+  if (par) s = s.slice(1, -1);
+  s = s.replace(/^\(/, "").replace(/\)$/, "");
+  s = s.replace(/^[0-9](?=[A-G])/, "");
+  s = s.replace(/^([a-g])(?=$|m|7|9|\/|#)/, (c) => c.toUpperCase());
+  s = s.replace(/^([A-G])\1$/, "$1");
+  s = s.replace(/^([A-G][#b]?)n(?=\d|$|\/)/, "$1m");
+  s = s.replace(/^([A-G][#b]?m)M7$/, "$17");
+  s = s.replace(/^([A-G][#b]?m?)([1IlN|T]{1,4})$/, (m0, r, d) => {
+    let x = d.replace(/N/g, "11").replace(/[Il|]/g, "1").replace(/T/g, "7");
+    x = x.replace(/1{3,}/g, "11");
+    return r + x;
+  });
+  for (const [re, rep] of OCR_FIX) s = s.replace(re, rep);
+  s = s.replace(/\/([A-G])[ée&£€]/, "/$1#");
+  return par ? "(" + s + ")" : s;
+}
+function ocrFixLine(ws) {
+  const split = [];
+  for (const w of ws) {
+    const m = w.s.match(/^\(?([A-G][#b]?)([A-G][#b]?)\)?$/);
+    if (m) {
+      const mid = (w.x + w.x2) / 2;
+      split.push(__spreadProps(__spreadValues({}, w), { s: m[1], x2: mid }), __spreadProps(__spreadValues({}, w), { s: m[2], x: mid }));
+    } else split.push(w);
+  }
+  const fixed = split.map((w) => __spreadProps(__spreadValues({}, w), { s: fixChordTok(w.s) }));
+  const ok = fixed.filter((w) => isChord(w.s) || EXTRA_RE.test(w.s)).length;
+  return ok >= Math.max(1, Math.ceil(fixed.length * 0.6)) ? fixed.filter((w) => isChord(w.s) || EXTRA_RE.test(w.s)) : ws;
+}
+async function ocrPdfToText(buf, onProg) {
+  const base = window.OCR_BASE || "ocr/";
+  if (!window.Tesseract) await loadScript(base + "tesseract.min.js");
+  const doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+  const worker = await Tesseract.createWorker("por", 1, {
+    workerPath: base + "worker.min.js",
+    corePath: base,
+    langPath: base,
+    gzip: true,
+    workerBlobURL: false,
+    logger: (m) => {
+      if (m.status === "recognizing text" && onProg) onProg(m.progress);
+    }
+  });
+  await worker.setParameters({ tessedit_pageseg_mode: "4", preserve_interword_spaces: "1" });
+  const all = [];
+  const S = 3;
+  try {
+    for (let p = 1; p <= Math.min(doc.numPages, 6); p++) {
+      if (onProg) onProg(0, p, doc.numPages);
+      const page = await doc.getPage(p);
+      const vp = page.getViewport({ scale: S });
+      const cv = document.createElement("canvas");
+      cv.width = vp.width;
+      cv.height = vp.height;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const { data } = await worker.recognize(cv, {}, { blocks: true, text: false });
+      const words = [];
+      for (const b of data.blocks || []) for (const pa of b.paragraphs) for (const ln of pa.lines) for (const w of ln.words) {
+        const t = (w.text || "").trim();
+        if (!t || w.confidence < 20) continue;
+        words.push({ s: t, x: w.bbox.x0, x2: w.bbox.x1, y: (w.bbox.y0 + w.bbox.y1) / 2 });
+      }
+      const lines = pageLines(words, vp.width, S, p === 1 ? vp.height : 1);
+      for (const L of lines) if (L.words) L.words = ocrFixLine(L.words);
+      all.push(...lines);
+    }
+  } finally {
+    await worker.terminate();
   }
   return layoutToText(all);
 }
@@ -60325,6 +60430,28 @@ async function handleFile(f) {
     if (n.endsWith(".pdf")) text = await pdfToText(buf);
     else if (n.endsWith(".docx")) text = await docxToText(buf);
     else text = new TextDecoder().decode(buf);
+    if (!text.trim() && n.endsWith(".pdf") && !sampleFn) {
+      $("title").value = "";
+      $("artist").value = "";
+      $("endc").value = "";
+      aiStatus("Este PDF foi salvo como imagem. Lendo as p\xE1ginas por reconhecimento de texto (OCR)\u2026 pode levar at\xE9 1 minuto.", true);
+      let pg = 1, tot = 1;
+      const t2 = await ocrPdfToText(buf, (prog, p, t) => {
+        if (p) {
+          pg = p;
+          tot = t;
+        }
+        aiStatus(`Lendo a p\xE1gina ${pg} de ${tot} por OCR\u2026 ${Math.round((prog || 0) * 100)}%`, true);
+      });
+      if (!t2.trim()) throw new Error("n\xE3o consegui reconhecer texto nas p\xE1ginas desse PDF.");
+      st.raw = t2;
+      $("raw").value = t2;
+      reparse();
+      const r = autoFit();
+      $("manual").open = true;
+      aiStatus(`<b style="color:var(--warn)">PDF em imagem:</b> li as p\xE1ginas por OCR e montei (${r}). Pode haver pequenos erros pontuais, como um acorde ou uma palavra trocada. Confira a pr\xE9via e, se precisar, corrija no texto lido abaixo: a cifra se refaz na hora.`);
+      return;
+    }
     if (!text.trim() && n.endsWith(".pdf")) {
       if (!sampleFn) throw new Error(window.CIFRA_WEB ? "esse PDF foi salvo como imagem (n\xE3o tem texto dentro). Use um PDF com texto, um .docx ou cole a cifra no campo de texto." : "esse PDF \xE9 s\xF3 uma imagem, sem texto. O leitor offline n\xE3o l\xEA imagens; abra o app pelo Claude (ou coloque a chave da API) ou mande o PDF no chat.");
       $("title").value = "";
